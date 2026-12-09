@@ -1,0 +1,256 @@
+╔═══════════════════════════════════════════════════════════════════════╗
+║                                                                       ║
+║            MS4-ÉVALUATIONS - STRUCTURE SIMPLIFIÉE ✅                  ║
+║                                                                       ║
+╚═══════════════════════════════════════════════════════════════════════╝
+
+
+📦 STRUCTURE DE LA BASE DE DONNÉES (3 TABLES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────┐
+│ TABLE: evaluation                                           │
+├─────────────────────────────────────────────────────────────┤
+│ ✅ CRUD Complet (TEACHER seulement)                         │
+│                                                             │
+│ • id              BINARY(16)      PRIMARY KEY               │
+│ • titre           VARCHAR(255)    NOT NULL                  │
+│ • description     TEXT                                      │
+│ • formation_ref   BINARY(16)      NOT NULL                  │
+│ • statut          VARCHAR(20)     NOT NULL                  │
+│ • duree_minutes   INT                                       │
+│ • score_minimum   DOUBLE                                    │
+│ • created_at      DATETIME        NOT NULL                  │
+│ • updated_at      DATETIME        NOT NULL                  │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            │ 1
+                            │
+                            │ N
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ TABLE: question                                             │
+├─────────────────────────────────────────────────────────────┤
+│ ✅ CRUD Complet (TEACHER seulement)                         │
+│ ⭐ COLONNES JSON                                            │
+│                                                             │
+│ • id              BINARY(16)      PRIMARY KEY               │
+│ • evaluation_id   BINARY(16)      FK → evaluation.id       │
+│ • enonce          VARCHAR(2000)   NOT NULL                  │
+│ • bonne_reponse   VARCHAR(500)    NOT NULL ⭐ (était 1)    │
+│ • options         JSON            ⭐ NOUVEAU                │
+│ •                 {"A": "...", "B": "...", "C": "..."}     │
+│ • ordre           INT             NOT NULL                  │
+│ • points          DOUBLE          NOT NULL                  │
+│ • created_at      DATETIME        NOT NULL                  │
+│ • updated_at      DATETIME        NOT NULL                  │
+└─────────────────────────────────────────────────────────────┘
+
+                            │
+                            │ N
+                            │
+                            │ référencé par
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│ TABLE: tentative                                            │
+├─────────────────────────────────────────────────────────────┤
+│ ❌ PAS DE CRUD (table technique)                            │
+│ ⭐ COLONNES JSON                                            │
+│                                                             │
+│ • id              BINARY(16)      PRIMARY KEY               │
+│ • evaluation_id   BINARY(16)      REF → evaluation         │
+│ • user_id         BINARY(16)      UUID Keycloak            │
+│ • questions_ids   JSON            ⭐ NOUVEAU                │
+│ •                 ["uuid1", "uuid2", "uuid3"]              │
+│ • reponses        JSON            ⭐ NOUVEAU                │
+│ •                 {"uuid1": "A", "uuid2": "B"}             │
+│ • score           DOUBLE          NOT NULL                  │
+│ • statut          VARCHAR(20)     NOT NULL                  │
+│ • date_debut      DATETIME        NOT NULL                  │
+│ • date_fin        DATETIME                                  │
+└─────────────────────────────────────────────────────────────┘
+
+
+❌ TABLES SUPPRIMÉES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────┐
+│ ❌ question_options (supprimée)                             │
+│    → Remplacée par colonne JSON dans question               │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ ❌ tentative_reponses (supprimée)                           │
+│    → Remplacée par colonne JSON dans tentative              │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ ❌ tentative_questions (n'a jamais existé)                  │
+└─────────────────────────────────────────────────────────────┘
+
+
+🔗 ENDPOINTS API (11 TOTAL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────┐
+│ EVALUATION (5 endpoints - CRUD complet)                     │
+├─────────────────────────────────────────────────────────────┤
+│ ✅ POST   /api/v1/evaluations           [TEACHER]          │
+│ ✅ GET    /api/v1/evaluations           [ALL]              │
+│ ✅ GET    /api/v1/evaluations/{id}      [ALL]              │
+│ ✅ PATCH  /api/v1/evaluations/{id}      [TEACHER]          │
+│ ✅ DELETE /api/v1/evaluations/{id}      [TEACHER]          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ QUESTION (5 endpoints - CRUD complet)                       │
+├─────────────────────────────────────────────────────────────┤
+│ ✅ POST   /api/v1/questions             [TEACHER]          │
+│ ✅ GET    /api/v1/questions             [ALL]              │
+│ ✅ GET    /api/v1/questions/{id}        [ALL]              │
+│ ✅ PUT    /api/v1/questions/{id}        [TEACHER]          │
+│ ✅ DELETE /api/v1/questions/{id}        [TEACHER]          │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ TENTATIVE (3 endpoints - PAS DE CRUD)                       │
+├─────────────────────────────────────────────────────────────┤
+│ ✅ POST   /api/v1/evaluations/{id}/generer  [STUDENT]      │
+│ ✅ POST   /api/v1/tentatives/{id}/soumettre [STUDENT]      │
+│ ✅ POST   /api/v1/tentatives/{id}/corriger  [STUDENT]      │
+│                                                             │
+│ ❌ PAS DE GET / PUT / DELETE pour Tentative                │
+└─────────────────────────────────────────────────────────────┘
+
+
+📂 FICHIERS JAVA MODIFIÉS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📁 entity/
+  ✅ Question.java
+     • options: List<String> → Map<String, String> + @JdbcTypeCode(JSON)
+     • bonneReponse: VARCHAR(1) → VARCHAR(500)
+  ✅ Tentative.java
+     • Ajout: questions_ids List<String> + @JdbcTypeCode(JSON)
+     • Ajout: reponses Map<String, String> + @JdbcTypeCode(JSON)
+     • Suppression: @ElementCollection sur reponses
+  ❌ TypeQuestion.java (SUPPRIMÉ)
+
+📁 dto/
+  ✅ QuestionRequest.java
+     • options: List<String> → Map<String, String>
+     • Suppression: TypeQuestion type
+  ✅ QuestionResponse.java
+     • options: List<String> → Map<String, String>
+
+📁 service/
+  ✅ TentativeService.java
+     • genererQuestionnaire(): populate questions_ids
+     • corriger(): validation stricte (questions_ids)
+     • Import: java.util.Map ajouté
+
+📁 mapper/
+  ✅ EvaluationMapper.java
+     • Suppression: références à TypeQuestion
+
+📁 test/
+  ✅ TentativeServiceTest.java
+     • Tests mis à jour pour structure JSON
+
+
+📚 DOCUMENTATION CRÉÉE (11 FICHIERS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📄 Documentation/
+  ├── README.md                      ⭐ Index principal
+  │
+  ├── 🚀 Guides de Démarrage
+  │   ├── DEMARRAGE-RAPIDE.md        ⭐ Guide 10 min
+  │   ├── 00-LIRE-EN-PREMIER.md      Vue d'ensemble
+  │   └── RESUME-FINAL.md            Résumé complet
+  │
+  ├── 🧪 Guides de Test
+  │   ├── TEST-SWAGGER-COMPLET.md    ⭐ Test Swagger UI
+  │   ├── TEST-COMPLET-MS4.md        Tests avancés
+  │   └── VERIFICATION-DATABASE.md   Vérification BDD
+  │
+  ├── 🏗️ Documentation Technique
+  │   ├── DATABASE-SIMPLIFICATION.md Explication détaillée
+  │   ├── CLASS-DIAGRAM-SIMPLIFIED.md Diagramme de classes
+  │   └── CHANGES-SUMMARY-FR.md      Avant/Après
+  │
+  └── 🔧 Migration
+      └── MIGRATION-SQL.md           Scripts migration
+
+
+🎯 PROCHAINES ÉTAPES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣  Rebuilder le projet dans IntelliJ
+    → Ctrl+F9 ou Build → Rebuild Project
+    → Vérifier 0 erreurs de compilation
+
+2️⃣  Démarrer l'infrastructure Docker
+    → cd ms-evaluations/Documentation
+    → .\start-infrastructure.ps1
+    → Attendre MySQL, RabbitMQ, Keycloak UP
+
+3️⃣  Configurer Keycloak (première fois)
+    → http://localhost:8180
+    → Créer realm skillforge
+    → Créer rôles TEACHER, STUDENT
+    → Créer client ms-evaluations
+    → Créer users teacher1, student1
+
+4️⃣  Démarrer MS4
+    → Run → EvaluationsApplication
+    → Port 8084
+
+5️⃣  Tester avec Swagger UI
+    → http://localhost:8084/swagger-ui.html
+    → Suivre TEST-SWAGGER-COMPLET.md
+
+
+✅ CHECKLIST FINALE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Code
+  [x] Tables intermédiaires supprimées (question_options, tentative_reponses)
+  [x] Colonnes JSON ajoutées (options, questions_ids, reponses)
+  [x] bonneReponse étendu à VARCHAR(500)
+  [x] TypeQuestion enum supprimé
+  [x] DTOs mis à jour (Map au lieu de List)
+  [x] TentativeService.genererQuestionnaire() populate questions_ids
+  [x] TentativeService.corriger() validation stricte
+  [x] Import java.util.Map ajouté
+  [x] Tests unitaires mis à jour
+
+Documentation
+  [x] 11 fichiers .md créés
+  [x] README.md (index)
+  [x] DEMARRAGE-RAPIDE.md (guide 10 min)
+  [x] TEST-SWAGGER-COMPLET.md (guide complet)
+  [x] VERIFICATION-DATABASE.md (vérification BDD)
+  [x] RESUME-FINAL.md (résumé)
+
+Infrastructure (à faire)
+  [ ] Docker Desktop démarré
+  [ ] MySQL UP (port 3306)
+  [ ] RabbitMQ UP (port 5672)
+  [ ] Keycloak UP (port 8180)
+  [ ] Keycloak configuré
+
+Tests (à faire)
+  [ ] Projet rebuild sans erreurs
+  [ ] MS4 démarré (port 8084)
+  [ ] Tests Swagger UI réussis
+  [ ] Vérification BDD OK (3 tables, JSON)
+
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║                                                                       ║
+║                  🎉 PROJET PRÊT À TESTER ! 🎉                        ║
+║                                                                       ║
+║  Commence par: Documentation/DEMARRAGE-RAPIDE.md                     ║
+║                                                                       ║
+╚═══════════════════════════════════════════════════════════════════════╝
