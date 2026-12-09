@@ -1,0 +1,75 @@
+# SkillForge - MS1 Catalogue : dépendances d'infrastructure en local.
+#
+#   docker compose up -d mysql rabbitmq          # le minimum pour lancer le MS depuis IntelliJ
+#   docker compose --profile auth up -d          # + Keycloak (realm SkillForge importé)
+#   docker compose --profile app up -d --build   # + le MS1 lui-même en conteneur
+#
+# Si XAMPP/WAMP occupe déjà le port 3306 :  MYSQL_PORT=3307 docker compose up -d mysql
+# (puis lancer le MS avec DB_URL=jdbc:mysql://localhost:3307/catalogue_db?... )
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: skillforge-mysql-catalogue
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: catalogue_db
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - catalogue_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: skillforge-rabbitmq
+    ports:
+      - "5672:5672"      # AMQP
+      - "15672:15672"    # console : http://localhost:15672  (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    profiles: ["auth"]
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: skillforge-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"      # console : http://localhost:8080  (admin / admin)
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+
+  ms-catalogue:
+    profiles: ["app"]
+    build: .
+    container_name: skillforge-ms-catalogue
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      PORT: 8090
+      DB_URL: jdbc:mysql://mysql:3306/catalogue_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+      RABBITMQ_HOST: rabbitmq
+      EUREKA_ENABLED: "false"        # passer à true et fixer EUREKA_URL si le serveur Eureka de l'équipe tourne
+      # l'issuer du jeton est celui vu par le navigateur / Postman (localhost) ; les clés sont lues sur le réseau Docker
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/SkillForge
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/SkillForge/protocol/openid-connect/certs
+      SEED_DATA: "true"
+    ports:
+      - "8090:8090"
+
+volumes:
+  catalogue_mysql:

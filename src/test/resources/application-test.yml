@@ -1,0 +1,28 @@
+# Profil "test" : base H2 en mémoire, sans Eureka, sans broker RabbitMQ, sans Keycloak.
+spring:
+  datasource:
+    url: jdbc:h2:mem:catalogue_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9/realms/test
+          jwk-set-uri: http://localhost:9/realms/test/protocol/openid-connect/certs
+  cloud:
+    discovery:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+skillforge:
+  outbox:
+    enabled: false      # l'envoi vers RabbitMQ est testé séparément ; ici on vérifie la ligne d'outbox
+  seed:
+    enabled: false

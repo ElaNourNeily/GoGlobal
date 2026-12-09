@@ -1,0 +1,124 @@
+# =====================================================================
+#  SkillForge - MS1 Catalogue pédagogique
+#  Plage de ports de l'équipe : 8090 - 8095  (MS1 Catalogue = 8090)
+#  Toutes les valeurs peuvent être surchargées par variables d'environnement.
+# =====================================================================
+server:
+  port: ${PORT:8090}
+  shutdown: graceful
+
+spring:
+  application:
+    name: ms-catalogue            # nom logique Eureka (@FeignClient(name = "ms-catalogue"), lb://ms-catalogue)
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+  # ---- Base privée du service : catalogue_db (MySQL) ----
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/catalogue_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        type.preferred_uuid_jdbc_type: CHAR     # UUID lisibles (CHAR(36)) dans MySQL / phpMyAdmin
+
+  # ---- RabbitMQ : le service est EMETTEUR (FormationPublished) ----
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    connection-timeout: 3s
+    publisher-confirm-type: simple
+
+  # ---- Keycloak : validation des JWT (aucune authentification locale) ----
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/SkillForge}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/SkillForge}/protocol/openid-connect/certs}
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+        default-page-size: 20
+
+# ---- Eureka (Chapitre 4) ----
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    healthcheck:
+      enabled: true               # le statut Actuator (/actuator/health) est publié dans Eureka
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+# ---- Actuator : contrat minimal health / info / metrics ----
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true             # /actuator/health/liveness et /readiness
+  health:
+    rabbit:
+      enabled: false              # une panne RabbitMQ ne doit pas rendre le catalogue DOWN (mode dégradé : outbox)
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ms-catalogue
+    description: SkillForge - MS1 Catalogue pédagogique
+    version: '@project.version@'
+
+# ---- OpenAPI ----
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  pattern:
+    level: "%5p [%X{cid:-}]"
+  level:
+    tn.esprit.skillforge: INFO
+
+# ---- Paramètres métier SkillForge ----
+skillforge:
+  security:
+    client-id: ${KEYCLOAK_CLIENT_ID:apiGateway}   # client Keycloak dont on lit resource_access.<client>.roles
+  events:
+    exchange: skillforge.events                   # exchange topic partagé par tous les services
+  outbox:
+    enabled: true
+    batch-size: 50
+    delay-ms: 3000
+    initial-delay-ms: 5000
+  seed:
+    enabled: ${SEED_DATA:false}                   # SEED_DATA=true : jeu de données de démonstration

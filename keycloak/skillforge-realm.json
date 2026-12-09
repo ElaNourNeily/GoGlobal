@@ -1,0 +1,54 @@
+{
+  "realm": "SkillForge",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "roles": {
+    "client": {
+      "apiGateway": [
+        { "name": "STUDENT", "description": "Étudiant : consulte le catalogue publié" },
+        { "name": "TEACHER", "description": "Enseignant : gère formations, modules, ressources, prérequis" },
+        { "name": "ORGANIZER", "description": "Organisateur de compétitions" },
+        { "name": "WORKSHOP_MANAGER", "description": "Responsable d'atelier" },
+        { "name": "CERTIFIER", "description": "Responsable certification" }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "apiGateway",
+      "name": "SkillForge API Gateway",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "skillforge-dev-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "redirectUris": ["http://localhost:8080/*", "http://localhost:4200/*"],
+      "webOrigins": ["*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "teacher1",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "teacher1@skillforge.tn",
+      "firstName": "Ahmed",
+      "lastName": "Enseignant",
+      "credentials": [{ "type": "password", "value": "teacher1", "temporary": false }],
+      "clientRoles": { "apiGateway": ["TEACHER"] }
+    },
+    {
+      "username": "student1",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "student1@skillforge.tn",
+      "firstName": "Amine",
+      "lastName": "Etudiant",
+      "credentials": [{ "type": "password", "value": "student1", "temporary": false }],
+      "clientRoles": { "apiGateway": ["STUDENT"] }
+    }
+  ]
+}
