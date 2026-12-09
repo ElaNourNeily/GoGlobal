@@ -1,0 +1,66 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Explicit public API routes preserve the paths defined in the presentation.
+          routes:
+            - id: catalogue
+              uri: lb://ms-catalogue
+              predicates:
+                - Path=/api/v1/formations/**,/api/v1/modules/**,/api/v1/ressources/**,/api/v1/prerequis/**
+            - id: competitions
+              uri: lb://ms-competitions
+              predicates:
+                - Path=/api/v1/competitions/**,/api/v1/defis/**,/api/v1/manches/**,/api/v1/participations/**
+            - id: ateliers
+              uri: lb://ms-ateliers
+              predicates:
+                - Path=/api/v1/ateliers/**,/api/v1/reservations/**,/api/v1/creneaux/**,/api/v1/salles/**
+            - id: evaluations
+              uri: lb://ms-evaluations
+              predicates:
+                - Path=/api/v1/evaluations/**,/api/v1/questions/**,/api/v1/tentatives/**,/api/v1/reponses/**,/api/v1/resultats/**
+            - id: certifications
+              uri: lb://ms-certifications
+              predicates:
+                - Path=/api/v1/portfolios/**,/api/v1/realisations/**,/api/v1/certificats/**,/api/v1/preuves/**
+            - id: feedback-reclamations
+              uri: lb://ms-feedback-reclamations
+              predicates:
+                - Path=/api/v1/feedbacks/**,/api/v1/reclamations/**,/api/v1/historique-traitements/**
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 10s
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - ${FRONTEND_ORIGIN:http://localhost:4200}
+                allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                allowedHeaders: [Authorization, Content-Type, Accept]
+                maxAge: 3600
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
