@@ -1,0 +1,12 @@
+package tn.esprit.ateliers;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
+
+@FeignClient(name = "ms-catalogue", url = "${skillforge.catalogue.url:}")
+public interface CatalogueClient {
+    @GetMapping("/internal/v1/formations/{id}/statut")
+    FormationStatus statut(@PathVariable("id") UUID id);
+    record FormationStatus(UUID id, String statut) {}
+}
