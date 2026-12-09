@@ -1,0 +1,30 @@
+# Java et Maven
+target/
+*.class
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Logs
+*.log
+
+# Security
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.p12
+
+# Windows
+Thumbs.db
