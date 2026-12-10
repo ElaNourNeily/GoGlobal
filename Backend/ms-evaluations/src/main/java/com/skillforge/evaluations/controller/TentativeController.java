@@ -36,7 +36,7 @@ public class TentativeController {
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     public GenererQuestionnaireResponse genererQuestionnaire(
             @Parameter(description = "ID de l'évaluation") @PathVariable UUID id,
-            @Parameter(description = "ID de l'utilisateur (Keycloak)") @RequestParam UUID userId) {
+            @Parameter(description = "ID de l'utilisateur (Keycloak)") @RequestParam(required = false, defaultValue = "00000000-0000-0000-0000-000000000001") UUID userId) {
         return tentativeService.genererQuestionnaire(id, userId);
     }
 
@@ -54,7 +54,7 @@ public class TentativeController {
     @Operation(summary = "Lister les tentatives d'un utilisateur")
     @ApiResponse(responseCode = "200", description = "Liste des tentatives")
     public List<TentativeResponse> findByUser(
-            @Parameter(description = "ID de l'utilisateur") @RequestParam UUID userId) {
+            @Parameter(description = "ID de l'utilisateur") @RequestParam(required = false, defaultValue = "00000000-0000-0000-0000-000000000001") UUID userId) {
         return tentativeService.findByUser(userId);
     }
 
