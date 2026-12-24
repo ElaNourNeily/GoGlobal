@@ -3,6 +3,7 @@ package tn.esprit.skillforge.catalogue.web;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.domain.Sort;
@@ -71,7 +72,7 @@ public class FormationController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String categorie,
             @RequestParam(required = false) NiveauFormation niveau,
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return service.lister(statut, q, categorie, niveau, CurrentUser.voitLesBrouillons(), pageable);
     }
 

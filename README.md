@@ -42,8 +42,8 @@ Prérequis : JDK 21+ , Maven (ou le wrapper d'IntelliJ), Docker (optionnel).
 ```bash
 # 1. Infrastructure locale (MySQL + RabbitMQ)
 docker compose up -d mysql rabbitmq
-#    XAMPP/WAMP déjà sur 3306 ?  MYSQL_PORT=3307 docker compose up -d mysql
-#    puis DB_URL=jdbc:mysql://localhost:3307/catalogue_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC DB_PASSWORD=root
+#    MySQL du conteneur : port 3307 côté PC (pour ne pas gêner XAMPP/WAMP sur 3306)
+#    DB_URL=jdbc:mysql://localhost:3307/catalogue_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC DB_PASSWORD=root
 
 # 2. Le service (jeu de données de démonstration : SEED_DATA=true)
 SEED_DATA=true DB_PASSWORD=root mvn spring-boot:run
@@ -77,7 +77,7 @@ mvn verify        # tests unitaires (graphe, diff, convertisseur JWT) + tests d'
 
 * `docs/requests.http` : scénario complet dans le client HTTP d'IntelliJ (obtention des jetons Keycloak, création, publication,
   impact, contrat interne, 401 / 403).
-* Keycloak de démonstration : `docker compose --profile auth up -d` importe `keycloak/skillforge-realm.json`
+* Keycloak de démonstration : `docker compose up -d keycloak` importe `keycloak/skillforge-realm.json`
   (realm `SkillForge`, client `apiGateway` / secret `skillforge-dev-secret`, utilisateurs `teacher1` et `student1` — mots de passe
   identiques au nom, **développement uniquement**).
 * RabbitMQ : console http://localhost:15672 (guest/guest). Après une publication, l'événement apparaît sur l'exchange
@@ -114,3 +114,26 @@ docs/            diagrammes.md (UML Mermaid), requests.http, integration-equipe.
   contrôle global `GET /api/v1/prerequis/verification` et le contrôle à la publication rattrapent ce cas.
 * Pas de Config Server : la configuration passe par `application.yml` et des variables d'environnement.
 * `ddl-auto=update` convient au projet ; pour la production, remplacer par des migrations (Flyway).
+
+
+## Docker (cours Docker : Atelier 1 et Atelier 2)
+
+Toute la stack (MySQL, RabbitMQ, Keycloak avec le realm SkillForge, serveur Eureka de démonstration et le MS1) démarre avec
+**une seule commande** :
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Le guide pas à pas (installation de Docker Desktop, `docker build`, `docker run`, Docker Hub, KillerCoda, Docker Compose,
+dépannage) est dans **[docs/DOCKER.md](docs/DOCKER.md)**.
+
+| Fichier | Rôle |
+|---|---|
+| `Dockerfile` | image du MS1 (build Maven puis exécution Java 21, utilisateur non root, `HEALTHCHECK` sur `/actuator/health`) |
+| `docker-compose.yml` | stack complète en local (`build:` + `image:`) |
+| `docker-compose.cloud.yml` | même stack sans `build:` : les images viennent de Docker Hub (KillerCoda) |
+| `keycloak/Dockerfile` | Keycloak avec le realm importé dans l'image |
+| `eureka-server/` | serveur Eureka de démonstration (le serveur d'équipe le remplace) |
+| `.env.example` | ports et nom Docker Hub à adapter (copier en `.env`) |
