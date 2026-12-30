@@ -66,10 +66,7 @@ class TentativeServiceTest {
         q1.setId(UUID.randomUUID());
         q1.setEvaluation(evaluation);
         q1.setEnonce("Question 1");
-        Map<String, String> options1 = new LinkedHashMap<>();
-        options1.put("A", "Option A");
-        options1.put("B", "Option B");
-        q1.setOptions(options1);
+        q1.setOptions("{\"A\": \"Option A\", \"B\": \"Option B\"}");
         q1.setBonneReponse("A");
         q1.setPoints(10.0);
         q1.setOrdre(1);
@@ -79,10 +76,7 @@ class TentativeServiceTest {
         q2.setId(UUID.randomUUID());
         q2.setEvaluation(evaluation);
         q2.setEnonce("Question 2");
-        Map<String, String> options2 = new LinkedHashMap<>();
-        options2.put("A", "Vrai");
-        options2.put("B", "Faux");
-        q2.setOptions(options2);
+        q2.setOptions("{\"A\": \"Vrai\", \"B\": \"Faux\"}");
         q2.setBonneReponse("A");
         q2.setPoints(10.0);
         q2.setOrdre(2);
@@ -92,10 +86,7 @@ class TentativeServiceTest {
         q3.setId(UUID.randomUUID());
         q3.setEvaluation(evaluation);
         q3.setEnonce("Question 3");
-        Map<String, String> options3 = new LinkedHashMap<>();
-        options3.put("A", "Option X");
-        options3.put("B", "Option Y");
-        q3.setOptions(options3);
+        q3.setOptions("{\"A\": \"Option X\", \"B\": \"Option Y\"}");
         q3.setBonneReponse("B");
         q3.setPoints(10.0);
         q3.setOrdre(3);

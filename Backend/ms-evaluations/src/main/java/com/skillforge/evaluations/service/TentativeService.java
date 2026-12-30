@@ -14,6 +14,7 @@ import com.skillforge.evaluations.mapper.EvaluationMapper;
 import com.skillforge.evaluations.producer.AssessmentEventProducer;
 import com.skillforge.evaluations.repository.QuestionRepository;
 import com.skillforge.evaluations.repository.TentativeRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,18 @@ public class TentativeService {
 
     private final TentativeRepository tentativeRepository;
     private final QuestionRepository questionRepository;
+    private final EvaluationService evaluationService;
+    private final AssessmentEventProducer eventProducer;
+
+    public TentativeService(TentativeRepository tentativeRepository,
+                           QuestionRepository questionRepository,
+                           EvaluationService evaluationService,
+                           @Autowired(required = false) AssessmentEventProducer eventProducer) {
+        this.tentativeRepository = tentativeRepository;
+        this.questionRepository = questionRepository;
+        this.evaluationService = evaluationService;
+        this.eventProducer = eventProducer;
+    }
     private final EvaluationService evaluationService;
     private final AssessmentEventProducer eventProducer;
 
@@ -162,7 +175,14 @@ public class TentativeService {
                     tentative.getScore(),
                     evaluation.getScoreMinimum()
             );
-            eventProducer.publishAssessmentValidated(event);
+            if (eventProducer != null) {
+                try {
+                    eventProducer.publishAssessmentValidated(event);
+                } catch (Exception e) {
+                    // Log but don't fail - RabbitMQ is optional
+                    System.err.println("RabbitMQ event publish failed (optional): " + e.getMessage());
+                }
+            }
         }
 
         return EvaluationMapper.toResponse(tentative);

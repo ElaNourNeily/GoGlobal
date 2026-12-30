@@ -5,17 +5,16 @@ import com.skillforge.evaluations.event.AssessmentValidatedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
  * Producer RabbitMQ pour publier les événements liés aux évaluations.
- * MS4 publie uniquement AssessmentValidated (aucune consommation).
  * 
- * Gestion des erreurs :
- * - Si RabbitMQ est DOWN : log error, ne bloque PAS la réponse REST (fire-and-forget).
- * - Les consommateurs (MS5, MS6) doivent gérer l'idempotence via eventId.
+ * DISABLED BY DEFAULT - Only active when RabbitMQ is configured.
  */
 @Component
+@ConditionalOnProperty(name = "spring.rabbitmq.host")
 public class AssessmentEventProducer {
 
     private static final Logger log = LoggerFactory.getLogger(AssessmentEventProducer.class);

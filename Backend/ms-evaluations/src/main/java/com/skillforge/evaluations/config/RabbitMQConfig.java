@@ -14,15 +14,18 @@ import org.springframework.context.annotation.Configuration;
  * Configuration RabbitMQ pour MS4-Évaluations.
  * MS4 est UNIQUEMENT PRODUCTEUR (publie AssessmentValidated).
  * 
+ * DISABLED BY DEFAULT - To enable:
+ * 1. Uncomment spring-boot-starter-amqp in pom.xml
+ * 2. Uncomment RabbitMQ properties in application.properties
+ * 3. Start RabbitMQ server
+ * 
  * Architecture événementielle :
  * - Exchange : skillforge.events (TopicExchange durable, partagé par tous les MS)
  * - Routing key : assessment.validated
  * - Consommateurs : MS5-Certifications, MS6-Notifications
- * 
- * Note : Le TopicExchange permet aux consommateurs de créer leurs propres queues
- * avec des bindings spécifiques. MS4 ne crée PAS les queues consommatrices.
  */
 @Configuration
+@ConditionalOnProperty(name = "spring.rabbitmq.host")
 public class RabbitMQConfig {
 
     public static final String EXCHANGE_NAME = "skillforge.events";

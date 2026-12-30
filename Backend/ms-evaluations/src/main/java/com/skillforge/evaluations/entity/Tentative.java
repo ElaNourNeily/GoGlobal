@@ -46,8 +46,8 @@ public class Tentative {
      * Format JSON : ["uuid1", "uuid2", "uuid3"]
      * L'ordre est préservé via List (et non Set).
      */
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "questions_ids", columnDefinition = "JSON")
+    @Column(name = "questions_ids", columnDefinition = "TEXT")
+    @Convert(converter = JsonListConverter.class)
     private List<String> questionsIds = new ArrayList<>();
 
     /**
@@ -55,8 +55,8 @@ public class Tentative {
      * Format JSON : {"uuid1": "A", "uuid2": "B", "uuid3": "Un texte libre"}
      * Stockée en JSON dans une seule colonne (plus de table séparée).
      */
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "reponses", columnDefinition = "JSON")
+    @Column(name = "reponses", columnDefinition = "TEXT")
+    @Convert(converter = JsonMapConverter.class)
     private Map<String, String> reponses = new HashMap<>();
 
     @Column(nullable = false)
