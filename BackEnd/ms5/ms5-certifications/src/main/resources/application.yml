@@ -1,0 +1,77 @@
+server:
+  port: ${SERVER_PORT:8085}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME:ms5-certifications}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/Skill-Forge}
+          jwk-set-uri: ${KEYCLOAK_JWK_URI:http://localhost:8080/realms/Skill-Forge/protocol/openid-connect/certs}
+          audiences: ${KEYCLOAK_CLIENT_ID:API Gateway}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:certifications_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          ms-evaluations:
+            connectTimeout: ${MS4_CONNECT_TIMEOUT_MS:1500}
+            readTimeout: ${MS4_READ_TIMEOUT_MS:2500}
+eureka:
+  instance:
+    hostname: ${SERVICE_HOST:localhost}
+    prefer-ip-address: false
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+management:
+  health:
+    rabbit:
+      enabled: ${RABBIT_HEALTH_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+app:
+  messaging:
+    results-queue: ${MS5_RESULTS_QUEUE:skillforge.ms5.results.v1}
+    workshop-queue: ${MS5_WORKSHOP_QUEUE:skillforge.ms5.workshops.v1}
+    workshop-consumer-enabled: ${RABBIT_WORKSHOP_CONSUMER_ENABLED:true}
+    challenge-queue: ${MS5_CHALLENGE_QUEUE:skillforge.ms5.challenges.v1}
+    challenge-consumer-enabled: ${RABBIT_CHALLENGE_CONSUMER_ENABLED:true}
+    certificate-exchange: ${CERTIFICATE_EXCHANGE:skillforge.events}
+    certificate-routing-key: ${CERTIFICATE_ROUTING_KEY:certificate.issued.v1}
+    publish-enabled: ${RABBIT_PUBLISH_ENABLED:true}
+    consumer-enabled: ${RABBIT_CONSUMER_ENABLED:true}
+  eligibility:
+    default-required-proofs: ${DEFAULT_REQUIRED_PROOFS:1}
+    default-required-assessments: ${DEFAULT_REQUIRED_ASSESSMENTS:1}
+logging:
+  level:
+    com.skillforge.ms5: INFO

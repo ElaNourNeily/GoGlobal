@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>tn.esprit.skillforge</groupId>
+    <artifactId>skillforge-local</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>SkillForge Local Workspace</name>
+
+    <modules>
+        <module>BackEnd/Eureka Server</module>
+        <module>BackEnd/API Gateway</module>
+        <module>BackEnd/ms1</module>
+        <module>BackEnd/ms2/ms-competitions</module>
+        <module>BackEnd/ms3</module>
+        <module>BackEnd/ms4</module>
+        <module>BackEnd/ms5/ms5-certifications</module>
+    </modules>
+</project>

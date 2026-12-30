@@ -1,16 +1,17 @@
 server:
   port: ${SERVER_PORT:8086}
+  address: ${SERVER_ADDRESS:127.0.0.1}
 
 spring:
+  application:
+    name: api-gateway
   security:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/SkillForge}
-          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/SkillForge}/protocol/openid-connect/certs}
-          audiences: [skillforge-api]
-  application:
-    name: api-gateway
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/Skill-Forge}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/Skill-Forge}/protocol/openid-connect/certs}
+          audiences: ${KEYCLOAK_AUDIENCE:API Gateway}
   cloud:
     gateway:
       server:
@@ -44,16 +45,6 @@ spring:
           httpclient:
             connect-timeout: 3000
             response-timeout: 10s
-          globalcors:
-            add-to-simple-url-handler-mapping: true
-            cors-configurations:
-              '[/**]':
-                allowedOrigins:
-                  - ${FRONTEND_ORIGIN:http://localhost:4200}
-                allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
-                allowedHeaders: [Authorization, Content-Type, Accept]
-                maxAge: 3600
-
 eureka:
   client:
     register-with-eureka: true
@@ -71,3 +62,6 @@ management:
   endpoint:
     health:
       show-details: never
+
+
+

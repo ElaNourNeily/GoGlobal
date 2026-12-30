@@ -1,0 +1,29 @@
+# Development-only Keycloak distribution/database and local runtime data
+/keycloak-26.8.2/
+**/data/
+*.mv.db
+*.trace.db
+*.sqlite
+*.db
+*.log
+# Credentials and private keys
+.env
+.env.*
+!.env.example
+*.p12
+*.jks
+*.pfx
+*.pem
+*.key
+# Build outputs and IDE
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+**/.idea/
+**/.vscode/
+*.class
+# Local backups and archives
+**/*backup*/
+*.bak
+*.zip

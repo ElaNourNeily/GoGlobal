@@ -1,0 +1,25 @@
+{
+  "info": {
+    "name": "SkillForge MS5 - Certifications et Portfolio",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8085" },
+    { "key": "userId", "value": "7484fc56-c79a-4bc0-9fae-981566f32fe1" },
+    { "key": "portfolioId", "value": "" },
+    { "key": "realisationId", "value": "" },
+    { "key": "resultId", "value": "" },
+    { "key": "certificateCode", "value": "" },
+    { "key": "certificateId", "value": "" }
+  ],
+  "item": [
+    { "name": "Créer un portfolio", "request": { "method": "POST", "header": [{"key":"X-User-Id","value":"{{userId}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"visibilite\": \"PRIVEE\"\n}"}, "url": "{{baseUrl}}/api/v1/portfolios" } },
+    { "name": "Lister mes portfolios", "request": { "method": "GET", "header": [{"key":"X-User-Id","value":"{{userId}}"}], "url": "{{baseUrl}}/api/v1/portfolios" } },
+    { "name": "Créer une réalisation", "request": { "method": "POST", "header": [{"key":"X-User-Id","value":"{{userId}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"portfolioId\": \"{{portfolioId}}\",\n  \"sourceRef\": \"formation:java-basics\",\n  \"type\": \"FORMATION\"\n}"}, "url": "{{baseUrl}}/api/v1/realisations" } },
+    { "name": "Ajouter une preuve", "request": { "method": "POST", "header": [{"key":"X-User-Id","value":"{{userId}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"realisationId\": \"{{realisationId}}\",\n  \"lien\": \"https://storage.example/proof.pdf\",\n  \"empreinte\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}"}, "url": "{{baseUrl}}/api/v1/preuves" } },
+    { "name": "Contrôler éligibilité", "request": { "method": "POST", "header": [{"key":"X-User-Id","value":"{{userId}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"portfolioId\": \"{{portfolioId}}\",\n  \"typeCertification\": \"JAVA\",\n  \"resultatIds\": [\"{{resultId}}\"]\n}"}, "url": "{{baseUrl}}/api/v1/certificats/eligibilite" } },
+    { "name": "Émettre un certificat", "request": { "method": "POST", "header": [{"key":"X-User-Id","value":"{{userId}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"portfolioId\": \"{{portfolioId}}\",\n  \"typeCertification\": \"JAVA\",\n  \"resultatIds\": [\"{{resultId}}\"]\n}"}, "url": "{{baseUrl}}/api/v1/certificats/emission" } },
+    { "name": "Vérifier un certificat", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/certificats/verifier/{{certificateCode}}" } },
+    { "name": "Révoquer un certificat", "request": { "method": "PATCH", "header": [{"key":"X-User-Id","value":"{{userId}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"motif\": \"Révocation de démonstration\"\n}"}, "url": "{{baseUrl}}/api/v1/certificats/{{certificateId}}/revocation" } }
+  ]
+}

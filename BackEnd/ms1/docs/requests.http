@@ -1,0 +1,98 @@
+### SkillForge - MS1 Catalogue : requêtes de démonstration (client HTTP intégré d'IntelliJ IDEA)
+### Prérequis : MySQL + RabbitMQ (docker compose up -d mysql rabbitmq) et Keycloak (docker compose --profile auth up -d)
+
+@ms1 = http://localhost:8090
+@keycloak = http://localhost:8080/realms/SkillForge/protocol/openid-connect/token
+
+### 1. Jeton ENSEIGNANT (grant password, cf. cours Keycloak) -> stocké dans {{teacherToken}}
+POST {{keycloak}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=apiGateway&client_secret=skillforge-dev-secret&username=teacher1&password=teacher1
+
+> {% client.global.set("teacherToken", response.body.access_token); %}
+
+### 2. Jeton ETUDIANT
+POST {{keycloak}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=apiGateway&client_secret=skillforge-dev-secret&username=student1&password=student1
+
+> {% client.global.set("studentToken", response.body.access_token); %}
+
+### 3. Jeton de SERVICE (Client Credentials) : ce que MS3 / MS6 utilisent pour /internal/v1
+POST {{keycloak}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=apiGateway&client_secret=skillforge-dev-secret
+
+> {% client.global.set("serviceToken", response.body.access_token); %}
+
+### --- Sans jeton : 401 ---
+GET {{ms1}}/api/v1/formations
+
+### --- Créer une formation (enseignant) : 201 ---
+POST {{ms1}}/api/v1/formations
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{ "titre": "Java : les fondamentaux", "description": "Syntaxe, POO, collections", "niveau": "DEBUTANT", "categorie": "Java", "dureeEstimeeHeures": 20 }
+
+> {% client.global.set("formationId", response.body.id); %}
+
+### Même requête par un étudiant : 403
+POST {{ms1}}/api/v1/formations
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{ "titre": "Interdit" }
+
+### Ajouter un module
+POST {{ms1}}/api/v1/modules
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{ "formationId": "{{formationId}}", "titre": "Premiers pas" }
+
+> {% client.global.set("moduleId", response.body.id); %}
+
+### Ajouter une ressource au module
+POST {{ms1}}/api/v1/ressources
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{ "moduleId": "{{moduleId}}", "type": "PDF", "titre": "Support de cours", "url": "https://exemple.tn/cours/java/intro.pdf", "dureeMinutes": 30 }
+
+### Publier -> émet FormationPublished sur RabbitMQ (exchange skillforge.events)
+POST {{ms1}}/api/v1/formations/{{formationId}}/publication
+Authorization: Bearer {{teacherToken}}
+
+### Détail (modules + ressources)
+GET {{ms1}}/api/v1/formations/{{formationId}}
+Authorization: Bearer {{studentToken}}
+
+### Catalogue (un étudiant ne voit que les formations publiées)
+GET {{ms1}}/api/v1/formations?q=java&page=0&size=10
+Authorization: Bearer {{studentToken}}
+
+### Analyse d'impact
+GET {{ms1}}/api/v1/formations/{{formationId}}/impact
+Authorization: Bearer {{teacherToken}}
+
+### Parcours recommandé
+GET {{ms1}}/api/v1/formations/{{formationId}}/parcours
+Authorization: Bearer {{teacherToken}}
+
+### Vérifier le graphe des prérequis (cycles)
+GET {{ms1}}/api/v1/prerequis/verification
+Authorization: Bearer {{teacherToken}}
+
+### Contrat INTERNE utilisé par MS3 (OpenFeign) et MS6 : statut d'une formation
+GET {{ms1}}/internal/v1/formations/{{formationId}}/statut
+Authorization: Bearer {{serviceToken}}
+
+### Santé / Eureka / OpenAPI
+GET {{ms1}}/actuator/health
+
+###
+GET {{ms1}}/swagger-ui.html

@@ -1,0 +1,188 @@
+@if (!auth.ready()) {
+  <main class="loading-screen"><div class="brand-mark"><span>S</span></div><div class="loader"></div><h2>SkillForge</h2><p>Initialisation de la session sécurisée…</p></main>
+} @else if (!auth.authenticated()) {
+  <main class="welcome">
+    <div class="welcome-main">
+      <div class="brand welcome-brand"><div class="brand-mark"><span>S</span></div><div><b>Skill<span>Forge</span></b><small>LEARNING PLATFORM</small></div></div>
+      <div class="welcome-content">
+        <div class="eyebrow"><span class="tiny-dot"></span> Espace d’apprentissage distribué</div>
+        <h1>Construisez les compétences<br><em>de demain.</em></h1>
+        <p>Formations, défis, ateliers, évaluations et certifications réunis dans une plateforme conçue pour votre progression.</p>
+        @if (auth.error()) { <div class="inline-alert"><sf-icon name="info"/>{{auth.error()}}</div> }
+        <button class="button primary welcome-button" (click)="auth.login()"><sf-icon name="shield"/> Se connecter avec Keycloak <sf-icon name="arrow"/></button>
+                <div class="welcome-registration">
+          <span>Nouveau sur SkillForge ?</span>
+          <button class="register-link" (click)="auth.register()">Créer un compte étudiant <sf-icon name="arrow"/></button>
+        </div>
+        <div class="welcome-secure"><sf-icon name="shield"/> Authentification sécurisée · Skill-Forge</div>
+      </div>
+      <div class="welcome-footer">© 2026 SkillForge <span>ESPRIT · AWD</span></div>
+    </div>
+    <div class="welcome-art">
+      <div class="welcome-orbit orbit-1"></div><div class="welcome-orbit orbit-2"></div><div class="welcome-orbit orbit-3"></div>
+      <div class="art-content">
+        <div class="art-tag"><span class="tiny-dot"></span> UNE PLATEFORME, CINQ EXPÉRIENCES</div>
+        <h2>Apprendre.<br>Pratiquer.<br><span>Réussir.</span></h2>
+        <div class="art-grid">
+          @for (group of groups; track group.id) { <div class="art-item"><div [class]="'module-icon '+group.accent"><sf-icon [name]="group.icon"/></div><span>{{group.label}}</span><sf-icon name="chevron"/></div> }
+        </div>
+      </div>
+      <div class="art-bottom"><span>01 — 05</span><span>SKILLFORGE / 2026</span></div>
+    </div>
+  </main>
+} @else {
+  <div class="shell">
+    @if(mobileNav()){<div class="mobile-overlay" (click)="mobileNav.set(false)"></div>}
+    <aside class="sidebar" [class.mobile-open]="mobileNav()">
+      <div class="brand"><div class="brand-mark"><span>S</span></div><div><b>Skill<span>Forge</span></b><small>LEARNING PLATFORM</small></div></div>
+      <div class="workspace"><div class="workspace-icon"><sf-icon name="layers"/></div><div><b>ESPRIT 2026–27</b><small>Espace de travail</small></div></div>
+      <div class="menu-title">VUE D’ENSEMBLE</div>
+      <button class="nav-item" [class.active]="section()==='dashboard'" (click)="navigate('dashboard')"><sf-icon name="dashboard"/><span>Tableau de bord</span></button>
+      <div class="menu-title module-title">MES MODULES</div>
+      @for (g of groups; track g.id) {
+        <button class="nav-item" [class.active]="section()===g.id" (click)="navigate(g.id)">
+          <sf-icon [name]="g.icon"/><span>{{g.label}}</span><!-- Les identifiants de services ne font pas partie de la navigation utilisateur. -->
+        </button>
+      }
+            @if(auth.can(['ADMIN'])) {
+        <div class="menu-title module-title">ADMINISTRATION</div>
+        <a class="nav-item admin-link" href="http://localhost:8080/admin/Skill-Forge/console/#/Skill-Forge/users" target="_blank" rel="noopener noreferrer"><sf-icon name="shield"/><span>Gestion des utilisateurs</span><sf-icon name="arrow"/></a>
+      }
+      <div class="sidebar-bottom"><div class="backend-card"><span class="tiny-dot"></span><div><b>Votre espace</b><small>Apprentissage et progression</small></div><sf-icon name="shield"/></div><small class="sidebar-foot">SkillForge · Plateforme pédagogique</small></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <button class="icon-button mobile-toggle" (click)="mobileNav.set(true)" aria-label="Ouvrir la navigation"><sf-icon name="menu"/></button>
+        <div class="breadcrumbs"><span>SkillForge</span><sf-icon name="chevron"/><strong>{{group()?.label || 'Tableau de bord'}}</strong></div>
+        <div class="topbar-right"><div class="secure-pill"><sf-icon name="shield"/> Session sécurisée</div><div class="top-divider"></div>
+          <div class="profile"><div class="avatar">{{initials()}}</div><div class="profile-text"><b>{{auth.fullName()}}</b><small>{{auth.roleLabel()}}</small></div></div>
+          <button class="icon-button logout" title="Se déconnecter" aria-label="Se déconnecter" (click)="auth.logout()"><sf-icon name="logout"/></button>
+        </div>
+      </header>
+      <main class="content">
+        @if(section()==='dashboard'){
+          <div class="page-heading"><div><div class="eyebrow">VOTRE ESPACE SKILLFORGE</div><h1>Tableau de bord</h1><p>Retrouvez vos activités et les services de votre parcours.</p></div><button class="button secondary" (click)="refreshDashboard()" [disabled]="dashboardLoading()"><sf-icon name="refresh"/> Actualiser</button></div>
+          <section class="hero">
+            <div class="hero-shape s1"></div><div class="hero-shape s2"></div><div class="hero-shape s3"></div>
+            <div class="hero-text"><div class="hero-tag"><span class="tiny-dot"></span> Bienvenue sur SkillForge</div><h2>Bonjour, {{firstName()}} !</h2><p>Chaque compétence est un pas vers l’avenir. Explorez votre espace, avancez à votre rythme et valorisez vos acquis.</p><button class="button hero-button" (click)="navigate('catalogue')">Explorer le catalogue <sf-icon name="arrow"/></button></div>
+            <div class="hero-visual"><div class="hero-emblem"><sf-icon name="award"/></div><div class="hero-orb one"></div><div class="hero-orb two"></div><div class="hero-orb three"></div><div class="hero-caption">CAP SUR LA RÉUSSITE</div></div>
+          </section>
+          <div class="section-title"><div><h2>Vos modules</h2><p>Cinq services connectés en temps réel</p></div><div class="system-status"><span class="tiny-dot"></span>{{dashboardLoading()?'Vérification…':onlineCount()+' / 5 services disponibles'}}</div></div>
+          <div class="service-grid">
+            @for (card of cards(); track card.group.id) {
+              <button class="service-card" (click)="navigate(card.group.id)">
+                <div class="card-top"><div [class]="'module-icon '+card.group.accent"><sf-icon [name]="card.group.icon"/></div><span class="service-code">{{card.group.code}}</span></div>
+                <h3>{{card.group.label}}</h3><p>{{card.group.description}}</p>
+                <div class="card-stat"><div><strong>{{dashboardLoading()?'…':card.online?(card.count ?? 0):'—'}}</strong><small>{{card.group.short.toLowerCase()}}</small></div><span [class]="card.online?'status-dot online':'status-dot offline'" [title]="card.online?'Connecté':'Indisponible'"></span></div>
+                <div class="card-link">Accéder au module <sf-icon name="arrow"/></div>
+              </button>
+            }
+          </div>
+          <div class="dash-bottom">
+            <section class="panel recent"><div class="panel-heading"><div><h2>Formations à découvrir</h2><p>Derniers contenus disponibles</p></div><button class="text-button" (click)="navigate('catalogue')">Voir tout <sf-icon name="chevron"/></button></div>
+              @if(cards()[0].preview.length){@for(item of cards()[0].preview;track item['id']){<div class="recent-row"><div class="recent-icon"><sf-icon name="book"/></div><div><b>{{title(item)}}</b><small>{{publicText(item['categorie']||'Formation')}} · {{publicText(item['niveau']||'Tous niveaux')}}</small></div><span [class]="'badge '+badge(item['statut'])">{{display(item['statut'])}}</span></div>}}
+              @else{<div class="empty-mini"><sf-icon name="book"/><p>Aucune formation disponible pour le moment.</p></div>}
+            </section>
+            <section class="panel system-panel"><div class="panel-heading"><div><h2>État du système</h2><p>Architecture distribuée</p></div><sf-icon name="layers"/></div>
+              @for(card of cards();track card.group.id){<div class="system-row"><span>{{card.group.code}} · {{card.group.label}}</span><span [class]="card.online?'system-state up':'system-state down'"><span class="tiny-dot"></span>{{dashboardLoading()?'…':card.online?'En ligne':'Indisponible'}}</span></div>}
+            </section>
+          </div>
+        } @else if(section()==='portfolio') {<sf-portfolio-workspace/>} @else {
+          <div class="page-heading resource-heading"><div><div class="eyebrow">{{group()?.code}} / {{group()?.label}}</div><h1>{{resource().title}}</h1><p>{{resource().intro}}</p></div><div class="heading-actions">
+            @if(resourceId()==='certificats'){<button class="button secondary" (click)="verifyCode()"><sf-icon name="shield"/> Vérifier un code</button>}
+            <button class="button secondary" (click)="load()" [disabled]="loading()"><sf-icon name="refresh"/> Actualiser</button>
+            @if(canCreate()){<button class="button primary" (click)="create()"><sf-icon name="plus"/> Ajouter</button>}
+          </div></div>
+          <div class="tabs">@for(tab of tabs();track tab.id){<button [class.active]="resourceId()===tab.id" (click)="selectResource(tab.id)">{{tab.title}}</button>}</div>
+          <section class="panel data-panel">
+            <div class="table-tools"><div><h2>{{resource().title}} <span class="count-badge">{{total()}}</span></h2><p>Consultation et gestion en temps réel</p></div><div class="filters">
+              <label class="search-field"><sf-icon name="search"/><input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Rechercher…" aria-label="Rechercher"></label>
+              @if(statuses().length){<select class="filter-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)" aria-label="Filtrer par statut"><option value="ALL">Tous les statuts</option>@for(status of statuses();track status){<option [value]="status">{{display(status)}}</option>}</select>}
+            </div></div>
+            @if(loading()){<div class="table-state"><div class="loader"></div><h3>Chargement</h3><p>Connexion au microservice…</p></div>}
+            @else if(APIError()){<div class="table-state error-state"><div class="empty-icon"><sf-icon name="info"/></div><h3>Le service n’a pas répondu</h3><p>{{APIError()}}</p><button class="button secondary" (click)="load()"><sf-icon name="refresh"/> Réessayer</button></div>}
+            @else if(!available().length){<div class="table-state"><div [class]="'empty-icon '+group()?.accent"><sf-icon [name]="group()?.icon||'layers'"/></div><h3>{{query()?'Aucun résultat':'Aucun élément pour le moment'}}</h3><p>{{query()?'Essayez une autre recherche.':'Les données enregistrées dans le microservice apparaîtront ici.'}}</p>@if(canCreate()&&!query()){<button class="button primary" (click)="create()"><sf-icon name="plus"/> Ajouter {{resource().singular}}</button>}</div>}
+            @else{
+              <div class="table-scroll"><table><thead><tr>@for(col of resource().columns;track col.key){<th>{{col.label}}</th>}<th class="action-head">Actions</th></tr></thead><tbody>
+                @for(row of available();track row['id']??$index){<tr (click)="openDetails(row)" tabindex="0" (keyup.enter)="openDetails(row)">
+                  @for(col of resource().columns;track col.key){<td [class.primary-col]="col.key===resource().columns[0].key">
+                    @if(col.kind==='status'){<span [class]="'badge '+badge(row[col.key])">{{display(row[col.key],col)}}</span>}
+                    @else if(col.kind==='boolean'){<span [class]="'badge '+(row[col.key]?'positive':'neutral')">{{display(row[col.key],col)}}</span>}
+                    @else{<span>{{display(row[col.key],col)}}</span>}
+                  </td>}
+                  <td class="row-actions"><button class="icon-button" title="Afficher les détails" (click)="$event.stopPropagation();openDetails(row)"><sf-icon name="eye"/></button>
+                    @if(canEdit()){<button class="icon-button" title="Modifier" (click)="$event.stopPropagation();edit(row)"><sf-icon name="edit"/></button>}
+                    @if(canRemove()){<button class="icon-button danger-icon" title="Supprimer" (click)="$event.stopPropagation();remove(row)"><sf-icon name="trash"/></button>}
+                  </td>
+                </tr>}
+              </tbody></table></div>
+              <div class="table-footer"><span>{{available().length}} élément(s) affiché(s) sur {{total()}}</span><span><span class="tiny-dot"></span> Données en direct</span></div>
+            }
+          </section>
+        }
+        <footer class="main-footer"><span>SkillForge • ESPRIT 2026–2027</span><span>Apprendre · Pratiquer · Réussir</span></footer>
+      </main>
+    </div>
+  </div>
+  @if(detail();as row){
+    <div class="dialog-backdrop" (click)="detail.set(null)"><section class="dialog detail-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Détails">
+      <div class="dialog-head"><div [class]="'module-icon '+group()?.accent"><sf-icon [name]="group()?.icon||'info'"/></div><div><span class="eyebrow">{{resource().singular}}</span><h2>{{title(row)}}</h2></div><button class="icon-button close-btn" (click)="detail.set(null)" aria-label="Fermer"><sf-icon name="close"/></button></div>
+      <div class="dialog-body">@if(row['description']){<p class="detail-description">{{publicText(row['description'])}}</p>}
+
+        <div class="detail-grid">@for(entry of simpleDetails(row);track entry[0]){<div><small>{{label(entry[0])}}</small>@if(entry[0]==='statut'){<span [class]="'badge '+badge(entry[1])">{{display(entry[1])}}</span>}@else{<strong>{{displayField(entry[0],entry[1])}}</strong>}</div>}</div>
+        @if(row['modules']?.length){<h3>Modules du parcours</h3>@for(module of row['modules'];track module.id){<div class="nested-row"><sf-icon name="book"/><div><b>{{title(module)}}</b><p>{{publicText(module['description'])}}</p>@for(res of module['ressources']||[];track res.id){@if(safeLink(res.url);as link){<a [href]="link" target="_blank" rel="noopener">{{publicText(res.titre)}} ↗</a>}}</div></div>}}
+        @if(actions(row).length){<div class="detail-actions"><h3>Actions métier</h3><div class="action-grid">@for(act of actions(row);track act.label){<button [class]="'button '+(act.danger?'danger-outline':'secondary')" [disabled]="busy()" (click)="action(act,row)">{{act.label}}<sf-icon name="chevron"/></button>}</div></div>}
+      </div><div class="dialog-footer">@if(canEdit()){<button class="button secondary" (click)="edit(row)"><sf-icon name="edit"/> Modifier</button>}<button class="button primary" (click)="detail.set(null)">Fermer</button></div>
+    </section></div>
+  }
+  @if(modal();as formModal){
+    <div class="dialog-backdrop" (click)="modal.set(null)"><section class="dialog form-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Formulaire">
+      <div class="dialog-head"><div [class]="'module-icon '+group()?.accent"><sf-icon name="edit"/></div><div><span class="eyebrow">{{formModal.subtitle}}</span><h2>{{formModal.title}}</h2></div><button class="icon-button close-btn" (click)="modal.set(null)" aria-label="Fermer"><sf-icon name="close"/></button></div>
+      <form (ngSubmit)="submit()"><div class="dialog-body form-grid">
+        @for(field of formModal.fields;track field.key){
+          @if(field.type!=='hidden'){<label class="field" [class.wide]="field.type==='textarea'||field.type==='json'||field.type==='csv'||field.type==='multiLookup'||field.type==='options'">
+            <span>{{field.label}} @if(field.required){<i>*</i>}</span>
+            @switch(field.type){
+              @case('textarea'){<textarea [(ngModel)]="form[field.key]" [name]="field.key" rows="3" [required]="!!field.required"></textarea>}
+              @case('json'){<textarea class="code-input" [(ngModel)]="form[field.key]" [name]="field.key" rows="4" [required]="!!field.required"></textarea>}
+              @case('select'){<select [ngModel]="form[field.key]" (ngModelChange)="updateField(field,$event)" [name]="field.key" [required]="!!field.required"><option value="">Choisir…</option>@for(opt of field.options||[];track opt){<option [value]="opt">{{display(opt)}}</option>}</select>}
+              @case('lookup'){<select [(ngModel)]="form[field.key]" [name]="field.key" [required]="!!field.required"><option value="">{{lookupsLoading()?'Chargement…':lookupOptions()[field.key]?.length?'Choisir…':'Aucune option disponible'}}</option>@for(choice of lookupOptions()[field.key]||[];track choice.id){<option [ngValue]="choice.id">{{choice.label}}</option>}</select>}
+              @case('source'){@if(sourceIsText()){<input [(ngModel)]="form[field.key]" [name]="field.key" [required]="!!field.required" placeholder="Nom du projet ou de l’acquis">}@else{<select [(ngModel)]="form[field.key]" [name]="field.key" [required]="!!field.required"><option value="">{{lookupsLoading()?'Chargement…':lookupOptions()[field.key]?.length?'Choisir un acquis…':'Choisissez un type avec des acquis disponibles'}}</option>@for(choice of lookupOptions()[field.key]||[];track choice.id){<option [ngValue]="choice.id">{{choice.label}}</option>}</select>}}
+              @case('multiLookup'){<div class="selection-list">@if(lookupOptions()[field.key]?.length){@for(choice of lookupOptions()[field.key];track choice.id){<label class="choice-row"><input type="checkbox" [checked]="isChecked(field.key,choice.id)" (change)="toggleChoice(field.key,choice.id,$any($event.target).checked)"><span>{{choice.label}}</span></label>}}@else{<span class="selection-empty">{{lookupsLoading()?'Chargement…':'Aucun élément disponible'}}</span>}</div>}
+              @case('options'){<div class="option-fields">@for(option of optionKeys;track option){<div class="option-field"><b>{{option}}</b><input [ngModel]="form[field.key]?.[option]||''" (ngModelChange)="updateOption(field.key,option,$event)" [name]="field.key+option" placeholder="Choix de réponse" [attr.aria-label]="'Option '+option"></div>}</div>}
+              @case('checkbox'){<div class="checkbox-box"><input type="checkbox" [(ngModel)]="form[field.key]" [name]="field.key"><span>Oui</span></div>}
+              @default{<input [type]="field.type==='number'?'number':field.type==='datetime-local'?'datetime-local':'text'" [(ngModel)]="form[field.key]" [name]="field.key" [required]="!!field.required" [attr.step]="field.type==='number'?'any':null">}
+            }
+            @if(field.hint){<small>{{field.hint}}</small>}
+          </label>}
+        }
+        @if(modalError()){<div class="inline-alert wide"><sf-icon name="info"/>{{modalError()}}</div>}
+      </div><div class="dialog-footer"><button type="button" class="button secondary" (click)="modal.set(null)">Annuler</button><button type="submit" class="button primary" [disabled]="busy()">{{busy()?'En cours…':'Valider'}}<sf-icon name="check"/></button></div></form>
+    </section></div>
+  }
+  @if(result();as response){
+    <div class="dialog-backdrop" (click)="result.set(null)"><section class="dialog detail-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Résultat">
+      <div class="dialog-head"><div class="module-icon teal"><sf-icon name="check"/></div><div><span class="eyebrow">RÉSULTAT DU MICROSERVICE</span><h2>{{response.title}}</h2></div><button class="icon-button close-btn" (click)="result.set(null)" aria-label="Fermer"><sf-icon name="close"/></button></div>
+      <div class="dialog-body">
+        @if(presentResultRows(response.data).length){@for(item of presentResultRows(response.data);track $index){<div class="result-card"><h3>{{title(item)}}</h3><div class="detail-grid">@for(entry of simpleDetails(item);track entry[0]){<div><small>{{label(entry[0])}}</small><strong>{{displayField(entry[0],entry[1])}}</strong></div>}</div></div>}}
+        @else if(isObject(response.data)){<div class="detail-grid">@for(entry of objectEntries(response.data);track entry[0]){<div><small>{{label(entry[0])}}</small>@if(isArray(entry[1])){@for(value of entry[1];track $index){<p>{{isObject(value)?title(value):display(value)}}</p>}}@else{<strong>{{displayField(entry[0],entry[1])}}</strong>}</div>}</div>}
+        @else if(isArray(response.data)){<div class="table-state compact"><sf-icon name="info"/><p>Aucun résultat pour le moment.</p></div>}
+        @else{<p>{{display(response.data)}}</p>}
+
+      </div><div class="dialog-footer"><button class="button primary" (click)="result.set(null)">Fermer</button></div>
+    </section></div>
+  }
+  @if(confirm();as confirmation){<div class="dialog-backdrop" (click)="confirm.set(null)"><section class="dialog small-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"><div class="dialog-head"><div class="module-icon rose"><sf-icon name="info"/></div><h2>{{confirmation.title}}</h2><button class="icon-button close-btn" (click)="confirm.set(null)"><sf-icon name="close"/></button></div><div class="dialog-body"><p>{{confirmation.description}}</p></div><div class="dialog-footer"><button class="button secondary" (click)="confirm.set(null)">Annuler</button><button class="button danger" [disabled]="busy()" (click)="confirmAction()">Confirmer</button></div></section></div>}
+  @if(quiz();as currentQuiz){<div class="dialog-backdrop"><section class="dialog quiz-dialog" role="dialog" aria-modal="true"><div class="dialog-head"><div class="module-icon violet"><sf-icon name="clipboard"/></div><div><span class="eyebrow">ÉVALUATION</span><h2>{{currentQuiz.title}}</h2></div><button class="icon-button close-btn" (click)="quiz.set(null)"><sf-icon name="close"/></button></div>
+    <div class="dialog-body">
+      @if(quizResult();as qr){<div class="quiz-score"><div class="score-circle">{{qr['score']}}<small>%</small></div><h2>{{qr['statut']==='VALIDEE'?'Évaluation validée !':'Évaluation corrigée'}}</h2><span [class]="'badge '+badge(qr['statut'])">{{qr['statut']}}</span><p>Votre résultat est disponible dans l’onglet Tentatives.</p></div>}
+      @else{@for(question of currentQuiz.questions;track question['id'];let index=$index){<div class="question-card"><span class="eyebrow">QUESTION {{index+1}} / {{currentQuiz.questions.length}} · {{question['points']}} pts</span><h3>{{publicText(question['enonce'])}}</h3>@for(choice of options(question);track choice[0]){<button class="option" [class.selected]="answers[question['id']]===choice[0]" (click)="selectAnswer(question['id'],choice[0])"><span class="option-key">{{choice[0]}}</span>{{choice[1]}} @if(answers[question['id']]===choice[0]){<sf-icon name="check"/>}</button>}</div>}}
+      @if(modalError()){<div class="inline-alert"><sf-icon name="info"/>{{modalError()}}</div>}
+    </div><div class="dialog-footer">@if(quizResult()){<button class="button primary" (click)="quiz.set(null)">Terminer</button>}@else{<button class="button secondary" (click)="quiz.set(null)">Quitter</button><button class="button primary" (click)="sendQuiz()" [disabled]="busy()">Soumettre et corriger<sf-icon name="arrow"/></button>}</div>
+  </section></div>}
+  @if(toast();as msg){<div [class]="'toast '+msg.kind"><div class="toast-icon"><sf-icon [name]="msg.kind==='success'?'check':'info'"/></div><span>{{msg.message}}</span><button class="icon-button" (click)="toast.set(null)" aria-label="Fermer"><sf-icon name="close"/></button></div>}
+}
+
+
+
+
