@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.web;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;

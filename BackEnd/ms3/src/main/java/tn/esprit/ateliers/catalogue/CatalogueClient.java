@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.catalogue;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;

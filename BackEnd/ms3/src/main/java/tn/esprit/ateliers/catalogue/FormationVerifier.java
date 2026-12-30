@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.catalogue;
 
 import feign.FeignException;
 import org.springframework.beans.factory.annotation.Value;

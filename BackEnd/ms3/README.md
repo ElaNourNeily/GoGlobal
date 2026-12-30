@@ -7,18 +7,22 @@ H2 only, as requested. The database is persisted in ./data/ateliers.mv.db; tests
 
 Open pom.xml in a new IntelliJ window, select Java 17 or newer, and reload Maven. The wrapper uses Maven 3.9.16 for IntelliJ compatibility.
 
-Standalone development (no other services required):
+Local development is the default. Open this Maven module in IntelliJ and run
+`AteliersApplication.main()` with the MS3 module as the working directory. Start
+RabbitMQ on port 5672 to use messaging and Eureka on port 8761 to see MS3 registered. Swagger and H2 run with MS3. MS1 and Keycloak are bypassed for local testing.
+
+The equivalent PowerShell launch:
 
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\corretto-17.0.18"
-.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=local'
+.\mvnw.cmd spring-boot:run
 ```
 
 Health: http://localhost:8083/actuator/health
 Workshops: http://localhost:8083/api/v1/ateliers
 Build and tests: `.\mvnw.cmd verify`
 
-Integrated mode: start Eureka on 8761, API Gateway on 8080 and MS1 Catalogue, then run `.\mvnw.cmd spring-boot:run` without the local profile. MS3 registers as ms-ateliers and the existing gateway routes /api/v1/ateliers/** and /api/v1/reservations/** to it. Eureka URL can be overridden with EUREKA_URL; port with SERVER_PORT. To use H2 with Eureka before MS1 exists, set SKILLFORGE_CATALOGUE_VERIFICATION_ENABLED=false explicitly for development.
+Integrated mode: start Eureka on 8761, API Gateway on 8080 and MS1 Catalogue, then run `.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=integration'` or select the `integration` profile in IntelliJ. MS3 registers as ms-ateliers and the existing gateway routes /api/v1/ateliers/** and /api/v1/reservations/** to it. Eureka URL can be overridden with EUREKA_URL; port with SERVER_PORT. To use H2 with Eureka before MS1 exists, set SKILLFORGE_CATALOGUE_VERIFICATION_ENABLED=false explicitly for development.
 
 ## REST APIs
 
@@ -57,15 +61,43 @@ Dates are local date-times and should use the same timezone across clients and t
 - Creation checks MS1 through OpenFeign: GET /internal/v1/formations/{id}/statut. With no CATALOGUE_URL, ms-catalogue is resolved through Eureka. The proposed response contract is {"id":"<uuid>","statut":"PUBLIEE"}; align it with MS1 when implemented. Unavailable MS1 returns 503 rather than silently accepting a formation.
 - 400 for invalid requests, 404 for missing records, 409 for business conflicts, 204 for successful deletion.
 
-## Scope of this initial project
+## Planning and attendance
 
-This is the MS3 CRUD foundation, not the complete final validation deliverable. A workshop owns a single time window (debut/fin), a room name and capacity; reservations reference atelierId directly. Capacity and explicit start/end are implementation additions to the presentation's simplified diagram.
+With the local profile, the service listens on 127.0.0.1 and accepts requests without
+a Keycloak token. Use that profile for standalone functional testing.
 
-Separate Salle/Creneau entities, automatic scheduling/room-conflict optimization, the /planifier and /replanifier business actions, attendance validation and RabbitMQ FormationPublished/WorkshopCompleted processing remain to implement. The time-derived TERMINE status is not proof of attendance and does not publish WorkshopCompleted.
+1. Create a room with POST /api/v1/salles and a body such as
+   {"nom":"Salle Java","capacite":24}. List or read rooms with GET, edit with
+   PUT /api/v1/salles/{id}, and delete unused rooms with DELETE.
+2. Create an atelier with the existing API. Call POST /api/v1/ateliers/{id}/planifier
+   with candidate periods, for example
+   {"plages":[{"debut":"2027-06-15T09:00:00","fin":"2027-06-15T11:00:00"}]}.
+   MS3 takes the earliest feasible period and the smallest available room that
+   fits the configured workshop capacity. It returns 409 if no candidate fits.
+3. Read the assigned slot at GET /api/v1/ateliers/{id}/creneau or
+   GET /api/v1/creneaux/{id}. POST /api/v1/ateliers/{id}/replanifier accepts the same
+   body, excludes the cancelled room and time combination, and keeps the existing
+   slot ID and reservations. A failed search preserves the current assignment.
+   Each atelier has one active slot. Existing bookings by atelierId continue to
+   work and are associated with the slot once it is assigned.
+4. After the workshop ends, PUT /api/v1/ateliers/{id}/presences accepts
+   {"presents":["<student-uuid>"]}. Use an empty array when nobody attended.
+   Only confirmed students can be listed. Other confirmed students are marked
+   absent. An identical request can be retried, and finalized attendance is
+   preserved on the reservation records.
 
-Keycloak JWT validation and service-to-service authorization also remain to integrate. Student/responsible UUIDs are supplied directly only for the local prototype; derive or authorize them against authenticated identities when security is connected. The local profile explicitly bypasses MS1 verification and Eureka for standalone development.
+Attendance validation stores the result and a WorkshopCompleted event in the same
+database transaction. Repeating the same attendance request does not enqueue a second
+event. Both the default local profile and the integration profile enable delivery. Bind a
+test consumer queue before validating attendance against your local broker.
 
-References: SkillForge presentation (MS3 diagram and REST annex); https://spring.io/projects/spring-cloud-openfeign/
+WorkshopCompleted v1 is JSON with eventId, version, atelierId, formationId,
+completedAt (local date-time) and participantIds (present student IDs only).
+The default topic exchange is skillforge.events and the routing key is
+workshop.completed. Confirm the contract with MS5 and MS6 and bind one queue per
+consumer. Pending events retry when delivery cannot be confirmed or is unroutable.
+Consumers should deduplicate by eventId if RabbitMQ receives a retry after an
+uncertain confirmation. Keycloak role enforcement is separate integration work.
 
 ## Swagger UI
 
@@ -78,3 +110,13 @@ Swagger is served directly by MS3; the API Gateway does not currently proxy thes
 For secured MS1 integration, activate the integration profile and set CATALOGUE_CLIENT_SECRET
 to the Keycloak service-account secret. Set KEYCLOAK_TOKEN_URI and CATALOGUE_CLIENT_ID if your
 realm or client differs. Configure MS1 to validate tokens from that same realm.
+
+## Code layout
+
+- `web` contains the HTTP controllers and error handling.
+- `dto` groups validated request and response records by resource.
+- `atelier` owns workshop, room, slot and reservation rules, persistence and DTO mapping.
+- `catalogue` contains the MS1 REST client and publication listener.
+- `config` contains Spring Security and OpenAPI configuration.
+
+Tests follow the packages of the code they exercise.

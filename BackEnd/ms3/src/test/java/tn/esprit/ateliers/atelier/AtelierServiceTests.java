@@ -1,7 +1,10 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.atelier;
+
+import static tn.esprit.ateliers.dto.AtelierDtos.*;
+import static tn.esprit.ateliers.dto.PlanificationDtos.*;
+import static tn.esprit.ateliers.dto.ReservationDtos.*;
 
 import static org.assertj.core.api.Assertions.*;
-import static tn.esprit.ateliers.ApiModels.*;
 import java.net.URI;
 import java.net.http.*;
 import java.time.LocalDateTime;
@@ -15,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test")
+@ActiveProfiles({"local", "test"})
 class AtelierServiceTests {
     @Autowired AtelierService service;
     @Value("${local.server.port}") int port;
@@ -83,5 +86,53 @@ class AtelierServiceTests {
         assertThatThrownBy(() -> service.create(new AtelierInput("Java",UUID.randomUUID(),UUID.randomUUID(),"A",start,start.minusHours(1),10)))
             .isInstanceOfSatisfying(ResponseStatusException.class,e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
     }
-}
+    @Test @Transactional
+    void planningAvoidsConflictsAndReschedulingKeepsBookings() {
+        Salle small = service.saveSalle(null, new SalleInput("Petite", 2));
+        Salle large = service.saveSalle(null, new SalleInput("Grande", 5));
+        Atelier first = create(2);
+        var booking = service.reserve(new ReservationInput(first.id, UUID.randomUUID()));
+        var start = first.debut.plusHours(4);
+        var candidate = new Planification(java.util.List.of(new Plage(start, start.plusHours(1))));
+        var slot = service.planifier(first.id, candidate, false);
+        assertThat(slot.salleId()).isEqualTo(small.id);
+        assertThat(service.creneau(slot.id())).isEqualTo(slot);
+        assertThat(service.reservation(booking.id()).creneauId()).isEqualTo(slot.id());
 
+        Atelier second = create(2);
+        assertThat(service.planifier(second.id, candidate, false).salleId()).isEqualTo(large.id);
+        assertThatThrownBy(() -> service.planifier(first.id, candidate, true))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+
+        var later = start.plusDays(1);
+        var replacement = service.planifier(first.id,
+                new Planification(java.util.List.of(new Plage(later, later.plusHours(1)))), true);
+        assertThat(replacement.id()).isEqualTo(slot.id());
+        assertThat(replacement.debut()).isEqualTo(later);
+        assertThat(service.reservation(booking.id()).creneauId()).isEqualTo(slot.id());
+    }
+
+    @Test @Transactional
+    void attendanceRequiresFinishedWorkshopAndConfirmedReservations() {
+        Atelier atelier = create(2);
+        UUID student = UUID.randomUUID();
+        var present = service.reserve(new ReservationInput(atelier.id, student));
+        var absent = service.reserve(new ReservationInput(atelier.id, UUID.randomUUID()));
+        var attendance = new Presences(java.util.Set.of(student));
+        assertThatThrownBy(() -> service.validerPresences(atelier.id, attendance))
+                .isInstanceOf(ResponseStatusException.class);
+
+        atelier.debut = LocalDateTime.now().minusHours(2);
+        atelier.fin = LocalDateTime.now().minusHours(1);
+        assertThatThrownBy(() -> service.validerPresences(atelier.id, new Presences(java.util.Set.of(UUID.randomUUID()))))
+                .isInstanceOf(ResponseStatusException.class);
+        var completed = service.validerPresences(atelier.id, attendance).presencesValideesLe;
+        assertThat(completed).isNotNull();
+        assertThat(service.validerPresences(atelier.id, attendance).presencesValideesLe).isEqualTo(completed);
+        assertThat(service.reservation(present.id()).presence()).isEqualTo(Reservation.Presence.PRESENT);
+        assertThat(service.reservation(absent.id()).presence()).isEqualTo(Reservation.Presence.ABSENT);
+        assertThatThrownBy(() -> service.deleteReservation(present.id()))
+                .isInstanceOf(ResponseStatusException.class);
+    }
+}

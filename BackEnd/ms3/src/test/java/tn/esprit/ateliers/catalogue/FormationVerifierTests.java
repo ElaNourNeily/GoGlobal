@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.catalogue;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;

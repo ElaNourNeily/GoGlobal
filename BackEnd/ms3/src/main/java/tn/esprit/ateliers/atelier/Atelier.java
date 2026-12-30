@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.atelier;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -8,23 +8,23 @@ import java.util.UUID;
 @Table(name = "ateliers")
 public class Atelier {
     @Id @GeneratedValue(strategy = GenerationType.UUID)
-    public UUID id;
+    UUID id;
     public UUID getId() { return id; }
     @Column(nullable = false, length = 200)
-    public String titre;
+    String titre;
     @Column(nullable = false)
-    public UUID formationRef;
+    UUID formationRef;
     @Column(nullable = false)
-    public UUID responsableId;
+    UUID responsableId;
     @Column(nullable = false, length = 100)
-    public String salle;
+    String salle;
     @Column(nullable = false)
-    public LocalDateTime debut;
+    LocalDateTime debut;
     @Column(nullable = false)
-    public LocalDateTime fin;
+    LocalDateTime fin;
     @Column(nullable = false)
-    public int capacite;
+    int capacite;
+    LocalDateTime presencesValideesLe;
     @Version
-    public long version;
+    long version;
 }
-

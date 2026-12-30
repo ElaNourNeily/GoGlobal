@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.catalogue;
 
 import feign.RequestInterceptor;
 import java.time.Duration;

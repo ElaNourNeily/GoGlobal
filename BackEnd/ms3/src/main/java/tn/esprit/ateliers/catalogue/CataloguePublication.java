@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.catalogue;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

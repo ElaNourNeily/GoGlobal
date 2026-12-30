@@ -1,4 +1,4 @@
-package tn.esprit.ateliers;
+package tn.esprit.ateliers.atelier;
 
 import jakarta.persistence.*;
 import java.util.UUID;
@@ -8,14 +8,20 @@ import java.util.UUID;
 public class Reservation {
     public enum Statut { CONFIRMEE, ANNULEE }
     @Id @GeneratedValue(strategy = GenerationType.UUID)
-    public UUID id;
+    UUID id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "atelier_id", nullable = false)
     Atelier atelier;
     @Column(name = "etudiant_id", nullable = false)
-    public UUID etudiantId;
+    UUID etudiantId;
     @Enumerated(EnumType.STRING) @Column(nullable = false)
-    public Statut statut;
+    Statut statut;
+    public enum Presence { PRESENT, ABSENT }
+    @Enumerated(EnumType.STRING)
+    Presence presence;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creneau_id")
+    Creneau creneau;
     @Version
-    public long version;
+    long version;
 }
