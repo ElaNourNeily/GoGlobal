@@ -1,0 +1,63 @@
+server:
+  port: ${SERVER_PORT:8085}
+spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME:ms5-certifications}
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:certifications_db;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          ms4-evaluations:
+            connectTimeout: ${MS4_CONNECT_TIMEOUT_MS:1500}
+            readTimeout: ${MS4_READ_TIMEOUT_MS:2500}
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+management:
+  health:
+    rabbit:
+      enabled: ${RABBIT_HEALTH_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+app:
+  security:
+    enabled: ${SECURITY_ENABLED:false}
+  messaging:
+    results-queue: ${MS5_RESULTS_QUEUE:skillforge.ms5.results.v1}
+    certificate-exchange: ${CERTIFICATE_EXCHANGE:skillforge.events}
+    certificate-routing-key: ${CERTIFICATE_ROUTING_KEY:certificate.issued.v1}
+    publish-enabled: ${RABBIT_PUBLISH_ENABLED:false}
+    consumer-enabled: ${RABBIT_CONSUMER_ENABLED:false}
+  eligibility:
+    default-required-proofs: ${DEFAULT_REQUIRED_PROOFS:1}
+    default-required-assessments: ${DEFAULT_REQUIRED_ASSESSMENTS:1}
+logging:
+  level:
+    com.skillforge.ms5: INFO

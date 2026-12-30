@@ -1,0 +1,13 @@
+package com.skillforge.ms5.api;
+import com.skillforge.ms5.api.ApiDtos.*;import com.skillforge.ms5.domain.RegleCertification;import com.skillforge.ms5.service.Ms5Service;import jakarta.validation.Valid;import org.springframework.beans.factory.annotation.Value;import org.springframework.http.*;import org.springframework.security.core.Authentication;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/v1/certificats")
+public class CertificatController{
+ private final Ms5Service service;private final boolean security;public CertificatController(Ms5Service s,@Value("${app.security.enabled:false}")boolean security){service=s;this.security=security;}private UUID user(Authentication a,String h){return service.currentUser(a,h);}
+ @PostMapping("/eligibilite") public EligibiliteView eligibility(@Valid @RequestBody EligibiliteRequest b,Authentication a,@RequestHeader(name="X-User-Id",required=false)String h){return service.eligibility(user(a,h),b);}
+ @PostMapping("/emission") public ResponseEntity<CertificatView> issue(@Valid @RequestBody EmissionRequest b,Authentication a,@RequestHeader(name="X-User-Id",required=false)String h){if(security&&!hasRole(a,"CERTIFIER"))throw new org.springframework.security.access.AccessDeniedException("Rôle CERTIFIER requis");return ResponseEntity.status(201).body(service.issue(user(a,h),b));}
+ @GetMapping public List<CertificatView> list(Authentication a,@RequestHeader(name="X-User-Id",required=false)String h){return service.listCertificates(user(a,h));}
+ @GetMapping("/verifier/{code}") public VerificationPublique verify(@PathVariable String code){return service.verify(code);}
+ @PatchMapping("/{id}/revocation") public CertificatView revoke(@PathVariable UUID id,@Valid @RequestBody RevocationRequest b,Authentication a,@RequestHeader(name="X-User-Id",required=false)String h){return service.revoke(id,user(a,h),b.motif(),security);}
+ @PostMapping("/regles") public ResponseEntity<Map<String,Object>> addRule(@Valid @RequestBody RegleRequest b,Authentication a){if(security&&!hasRole(a,"CERTIFIER"))throw new org.springframework.security.access.AccessDeniedException("Rôle CERTIFIER requis");RegleCertification r=service.addRule(b.typeCertification(),b.preuvesRequises(),b.evaluationsRequises(),b.description());return ResponseEntity.status(201).body(Map.of("id",r.getId(),"typeCertification",r.getTypeCertification(),"version",r.getVersion(),"preuvesRequises",r.getPreuvesRequises(),"evaluationsRequises",r.getEvaluationsRequises(),"description",r.getDescription()));}
+ private boolean hasRole(Authentication a,String role){return a!=null&&a.getAuthorities().stream().anyMatch(x->x.getAuthority().equals("ROLE_"+role));}
+}
