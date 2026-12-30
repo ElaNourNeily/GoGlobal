@@ -42,12 +42,12 @@ describe('SkillForge frontend', () => {
     expect(fixture.nativeElement.textContent).toContain('Créer un compte étudiant');
   });
 
-  it('shows five connected service cards after authenticated API responses',async()=>{
+  it('shows six connected learning areas after authenticated API responses',async()=>{
     fakeAuth.authenticated.set(true);
     const fixture=TestBed.createComponent(App);
     fixture.detectChanges(); await fixture.componentInstance.refreshDashboard(); await fixture.whenStable(); fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('5 / 5 services disponibles');
-    expect(fixture.componentInstance.onlineCount()).toBe(5);
+    expect(fixture.nativeElement.textContent).toContain('6 / 6 espaces disponibles');
+    expect(fixture.componentInstance.onlineCount()).toBe(6);
   });
 
   it('shows catalogue management only for staff with the right role',async()=>{

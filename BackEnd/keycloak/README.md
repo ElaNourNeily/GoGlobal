@@ -70,7 +70,7 @@ embed a client secret in Angular.
 
 **Development only:** services currently bind to localhost and are not
 all independently JWT-protected. Never expose their ports directly or claim
-production-ready object-level authorization. Angular is implemented; the sixth microservice remains deferred.
+production-ready object-level authorization. Angular and the Laravel sixth service are implemented.
 
 References:
 https://www.keycloak.org/securing-apps/javascript-adapter

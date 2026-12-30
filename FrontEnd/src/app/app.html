@@ -21,13 +21,13 @@
     <div class="welcome-art">
       <div class="welcome-orbit orbit-1"></div><div class="welcome-orbit orbit-2"></div><div class="welcome-orbit orbit-3"></div>
       <div class="art-content">
-        <div class="art-tag"><span class="tiny-dot"></span> UNE PLATEFORME, CINQ EXPÉRIENCES</div>
+        <div class="art-tag"><span class="tiny-dot"></span> UNE PLATEFORME, SIX EXPÉRIENCES</div>
         <h2>Apprendre.<br>Pratiquer.<br><span>Réussir.</span></h2>
         <div class="art-grid">
           @for (group of groups; track group.id) { <div class="art-item"><div [class]="'module-icon '+group.accent"><sf-icon [name]="group.icon"/></div><span>{{group.label}}</span><sf-icon name="chevron"/></div> }
         </div>
       </div>
-      <div class="art-bottom"><span>01 — 05</span><span>SKILLFORGE / 2026</span></div>
+      <div class="art-bottom"><span>01 — 06</span><span>SKILLFORGE / 2026</span></div>
     </div>
   </main>
 } @else {
@@ -67,11 +67,11 @@
             <div class="hero-text"><div class="hero-tag"><span class="tiny-dot"></span> Bienvenue sur SkillForge</div><h2>Bonjour, {{firstName()}} !</h2><p>Chaque compétence est un pas vers l’avenir. Explorez votre espace, avancez à votre rythme et valorisez vos acquis.</p><button class="button hero-button" (click)="navigate('catalogue')">Explorer le catalogue <sf-icon name="arrow"/></button></div>
             <div class="hero-visual"><div class="hero-emblem"><sf-icon name="award"/></div><div class="hero-orb one"></div><div class="hero-orb two"></div><div class="hero-orb three"></div><div class="hero-caption">CAP SUR LA RÉUSSITE</div></div>
           </section>
-          <div class="section-title"><div><h2>Vos modules</h2><p>Cinq services connectés en temps réel</p></div><div class="system-status"><span class="tiny-dot"></span>{{dashboardLoading()?'Vérification…':onlineCount()+' / 5 services disponibles'}}</div></div>
+          <div class="section-title"><div><h2>Vos modules</h2><p>Explorez tous vos espaces d’apprentissage</p></div><div class="system-status"><span class="tiny-dot"></span>{{dashboardLoading()?'Vérification…':onlineCount()+' / '+groups.length+' espaces disponibles'}}</div></div>
           <div class="service-grid">
             @for (card of cards(); track card.group.id) {
               <button class="service-card" (click)="navigate(card.group.id)">
-                <div class="card-top"><div [class]="'module-icon '+card.group.accent"><sf-icon [name]="card.group.icon"/></div><span class="service-code">{{card.group.code}}</span></div>
+                <div class="card-top"><div [class]="'module-icon '+card.group.accent"><sf-icon [name]="card.group.icon"/></div></div>
                 <h3>{{card.group.label}}</h3><p>{{card.group.description}}</p>
                 <div class="card-stat"><div><strong>{{dashboardLoading()?'…':card.online?(card.count ?? 0):'—'}}</strong><small>{{card.group.short.toLowerCase()}}</small></div><span [class]="card.online?'status-dot online':'status-dot offline'" [title]="card.online?'Connecté':'Indisponible'"></span></div>
                 <div class="card-link">Accéder au module <sf-icon name="arrow"/></div>
@@ -83,12 +83,12 @@
               @if(cards()[0].preview.length){@for(item of cards()[0].preview;track item['id']){<div class="recent-row"><div class="recent-icon"><sf-icon name="book"/></div><div><b>{{title(item)}}</b><small>{{publicText(item['categorie']||'Formation')}} · {{publicText(item['niveau']||'Tous niveaux')}}</small></div><span [class]="'badge '+badge(item['statut'])">{{display(item['statut'])}}</span></div>}}
               @else{<div class="empty-mini"><sf-icon name="book"/><p>Aucune formation disponible pour le moment.</p></div>}
             </section>
-            <section class="panel system-panel"><div class="panel-heading"><div><h2>État du système</h2><p>Architecture distribuée</p></div><sf-icon name="layers"/></div>
-              @for(card of cards();track card.group.id){<div class="system-row"><span>{{card.group.code}} · {{card.group.label}}</span><span [class]="card.online?'system-state up':'system-state down'"><span class="tiny-dot"></span>{{dashboardLoading()?'…':card.online?'En ligne':'Indisponible'}}</span></div>}
+            <section class="panel system-panel"><div class="panel-heading"><div><h2>Vos espaces</h2><p>Accès à vos activités</p></div><sf-icon name="layers"/></div>
+              @for(card of cards();track card.group.id){<div class="system-row"><span>{{card.group.label}}</span><span [class]="card.online?'system-state up':'system-state down'"><span class="tiny-dot"></span>{{dashboardLoading()?'…':card.online?'En ligne':'Indisponible'}}</span></div>}
             </section>
           </div>
-        } @else if(section()==='portfolio') {<sf-portfolio-workspace/>} @else {
-          <div class="page-heading resource-heading"><div><div class="eyebrow">{{group()?.code}} / {{group()?.label}}</div><h1>{{resource().title}}</h1><p>{{resource().intro}}</p></div><div class="heading-actions">
+        } @else if(section()==='portfolio') {<sf-portfolio-workspace/>} @else if(section()==='assistance') {<sf-feedback-workspace/>} @else {
+          <div class="page-heading resource-heading"><div><div class="eyebrow">{{group()?.label}}</div><h1>{{resource().title}}</h1><p>{{resource().intro}}</p></div><div class="heading-actions">
             @if(resourceId()==='certificats'){<button class="button secondary" (click)="verifyCode()"><sf-icon name="shield"/> Vérifier un code</button>}
             <button class="button secondary" (click)="load()" [disabled]="loading()"><sf-icon name="refresh"/> Actualiser</button>
             @if(canCreate()){<button class="button primary" (click)="create()"><sf-icon name="plus"/> Ajouter</button>}

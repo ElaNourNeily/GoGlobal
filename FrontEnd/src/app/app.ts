@@ -6,6 +6,7 @@ import { ApiService, Row } from './api.service';
 import { Action, Column, Field, Group, Resource, groups, resources } from './resources';
 import { Icon } from './icon';
 import { PortfolioWorkspace } from './portfolio-workspace';
+import { FeedbackWorkspace } from './feedback-workspace';
 
 interface Modal { title: string; subtitle: string; fields: Field[]; method: string; path: string; fixed: Record<string, unknown>; mode?: 'quiz'|'result'; }
 interface ServiceCard { group: Group; count?: number; online: boolean; preview: Row[]; }
@@ -14,7 +15,7 @@ interface Choice { id: string|number; label: string; }
 @Component({
   selector:'app-root',
   standalone:true,
-  imports:[CommonModule,FormsModule,Icon,PortfolioWorkspace],
+  imports:[CommonModule,FormsModule,Icon,PortfolioWorkspace,FeedbackWorkspace],
   templateUrl:'./app.html',
   styleUrl:'./app.css',
 })
@@ -79,7 +80,7 @@ export class App {
     this.mobileNav.set(false); this.closeAll(); this.section.set(id);
     if(id==='dashboard'){void this.refreshDashboard();return;}
     const group=groups.find(g=>g.id===id);
-    if(group && id!=='portfolio') this.selectResource(group.defaultResource);
+    if(group && !['portfolio','assistance'].includes(id)) this.selectResource(group.defaultResource);
   }
   selectResource(id:string) {
     this.resourceId.set(id);this.query.set('');this.statusFilter.set('ALL');this.detail.set(null);

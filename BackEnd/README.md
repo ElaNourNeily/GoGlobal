@@ -33,5 +33,5 @@ participant and final score once per eventId. This receipt does not issue a cert
 
 MS5 also consumes workshop.completed in its own queue, skillforge.ms5.workshops.v1.
 It stores the workshop and IDs of present students once per eventId. This receipt
-does not issue a certificate. MS6 remains a placeholder in this workspace.
+does not issue a certificate. MS6 is implemented in Laravel (port 8087). See [MS6 startup and integrations](ms6/README.md).
 

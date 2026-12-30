@@ -22,6 +22,7 @@ export const groups: Group[] = [
   {id:'ateliers',label:'Ateliers',short:'Ateliers',code:'MS3',description:'Réserver et organiser la pratique',icon:'calendar',accent:'teal',defaultResource:'ateliers'},
   {id:'evaluations',label:'Évaluations',short:'Évaluations',code:'MS4',description:'Mesurer et valider les compétences',icon:'clipboard',accent:'violet',defaultResource:'evaluations'},
   {id:'portfolio',label:'Portfolio',short:'Portfolios',code:'MS5',description:'Valoriser les acquis et les certificats',icon:'award',accent:'rose',defaultResource:'portfolios'},
+  {id:'assistance',label:'Assistance',short:'Avis',code:'MS6',description:'Partager votre expérience et suivre vos demandes',icon:'message',accent:'teal',defaultResource:'feedbacks'},
 ];
 const teacher = ['TEACHER']; const organizer = ['ORGANIZER']; const workshop = ['WORKSHOP_MANAGER']; const certifier = ['CERTIFIER'];
 const all: string[] = [];
@@ -61,6 +62,7 @@ const eligibilityFields = [
   f('resultatIds','Résultats validés','multiLookup',true,{lookup:'tentatives',hint:'Sélectionnez les évaluations réussies dans la liste.'})
 ];
 export const resources: Resource[] = [
+  {id:'feedbacks',group:'assistance',title:'Avis',singular:'avis',intro:'Partagez votre expérience.',path:'feedbacks',columns:[c('titre','Avis'),c('note','Note','number')]},
   {id:'formations',group:'catalogue',title:'Formations',singular:'formation',intro:'Explorez les parcours pédagogiques et leurs prérequis.',path:'formations',
    columns:[c('titre','Formation'),c('categorie','Catégorie'),c('niveau','Niveau','status'),c('statut','Statut','status'),c('nombreModules','Modules','number'),c('dureeEstimeeHeures','Durée (h)','number')],
    fields:formationFields,createRoles:teacher,editRoles:teacher,deleteRoles:teacher,edit:true,remove:true,
@@ -111,6 +113,7 @@ export const resources: Resource[] = [
 ];
 
 export const iconPaths: Record<string,string> = {
+ message:'M4 5h16v12H8l-4 4z M8 9h8 M8 13h5',
  dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  book:'M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14 M8 7h8 M8 11h6',
  trophy:'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M7 6H4v2a4 4 0 0 0 4 4 M17 6h3v2a4 4 0 0 1-4 4',

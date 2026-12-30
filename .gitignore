@@ -1,5 +1,7 @@
-# Development-only Keycloak distribution/database and local runtime data
+# Local Keycloak installation and sensitive development database
 /keycloak-26.8.2/
+
+# Development-only Keycloak distribution/database and local runtime data
 **/data/
 *.mv.db
 *.trace.db
@@ -27,3 +29,10 @@
 **/*backup*/
 *.bak
 *.zip
+**/vendor/
+**/database/*.sqlite*
+**/storage/logs/
+**/.phpunit.cache/
+**/.phpunit.result.cache
+/mongodb-server/
+**/.local-runtime/
